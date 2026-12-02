@@ -282,7 +282,8 @@ function buildPageSchema(relativePath, html, filePath, existingSitemapDates) {
       "name": "Mowarson",
       "url": canonicalUrl,
       "image": siteConfig.defaultImage,
-      "jobTitle": "SEO Website & Search Visibility Specialist",
+      "jobTitle": "Professional SEO Web Developer",
+      "description": "Professional SEO Web Developer who makes SEO-Optimized websites to boost Online Visibility and Trust for Ambitious Startups & Businesses.",
       "knowsAbout": [
         "SEO-Optimized Website Design",
         "Monthly SEO Packages",
