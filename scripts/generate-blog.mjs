@@ -368,8 +368,7 @@ ${post.content.trim()}
   >
     <img src="../Whatsapp.svg" alt="WhatsApp" />
   </a>
-  <script src="/posthog-init.js"></script>
-  <script src="../script.js"></script>
+  <script defer src="../script.js"></script>
 </body>
 </html>`;
 }

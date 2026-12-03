@@ -82,11 +82,14 @@ const contactJs = fs.readFileSync(path.join(root, "netlify", "functions", "conta
 if (!contactJs.includes("api.brevo.com/v3") || !contactJs.includes("graph.facebook.com/v21.0")) {
   fail("Brevo or Meta CAPI calls missing from contact handler");
 }
-const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
-if (!indexHtml.includes(siteConfig.integrations.ga4Id) || !indexHtml.includes(siteConfig.integrations.gtmId) || !indexHtml.includes("posthog-init.js")) {
-  fail("Analytics missing from public pages");
+const analyticsScript = fs.readFileSync(path.join(root, "script.js"), "utf8");
+if (!analyticsScript.includes(siteConfig.integrations.ga4Id) ||
+    !analyticsScript.includes(siteConfig.integrations.gtmId) ||
+    !analyticsScript.includes(siteConfig.integrations.metaPixelId) ||
+    !analyticsScript.includes("/posthog-init.js")) {
+  fail("Consent-aware analytics loader is missing an integration");
 }
-pass("Brevo, Meta CAPI, PostHog, GTM, and GA4 are fully wired and functional");
+pass("Brevo, Meta CAPI, PostHog, GTM, and GA4 are loaded through consent-aware integrations");
 
 // 6. Content is generated as server-rendered HTML
 console.log("\n6. Verifying Server-Rendered HTML Blog Generation...");

@@ -2,6 +2,12 @@
 document.addEventListener('DOMContentLoaded', function() {
   const consentKey = 'mowarson_analytics_consent';
   const campaignKey = 'mowarson_campaign_attribution';
+  const analyticsConfig = {
+    ga4Id: 'G-S7P05N251P',
+    gtmId: 'GTM-5N6TFGZT',
+    metaPixelId: '2390185648395048',
+    blogDomain: 'mowarsondeveloper-blog-website.netlify.app'
+  };
   const channelPatterns = [
     ['facebook', /facebook\.com|fb\.com/i],
     ['instagram', /instagram\.com/i],
@@ -16,15 +22,164 @@ document.addEventListener('DOMContentLoaded', function() {
     return localStorage.getItem(consentKey) || '';
   }
 
-  function setConsent(granted) {
+  function appendAnalyticsScript(id, src) {
+    if (document.getElementById(id)) return;
+    const script = document.createElement('script');
+    script.id = id;
+    script.async = true;
+    script.src = src;
+    document.head.appendChild(script);
+  }
+
+  function loadPostHog() {
+    if (typeof window.initializePostHog === 'function') {
+      window.initializePostHog();
+      return;
+    }
+
+    if (document.getElementById('posthog-init-script')) return;
+    const script = document.createElement('script');
+    script.id = 'posthog-init-script';
+    script.async = true;
+    script.src = '/posthog-init.js';
+    script.onload = function() {
+      if (typeof window.initializePostHog === 'function') {
+        window.initializePostHog();
+      }
+    };
+    script.onerror = function() {
+      console.error('Unable to load PostHog initialization.');
+    };
+    document.head.appendChild(script);
+  }
+
+  function loadMetaPixel() {
+    if (typeof window.fbq === 'function') return;
+
+    const fbq = window.fbq = function() {
+      fbq.callMethod
+        ? fbq.callMethod.apply(fbq, arguments)
+        : fbq.queue.push(arguments);
+    };
+    window._fbq = window._fbq || fbq;
+    fbq.push = fbq;
+    fbq.loaded = true;
+    fbq.version = '2.0';
+    fbq.queue = [];
+    fbq('init', analyticsConfig.metaPixelId);
+    fbq('track', 'PageView');
+    appendAnalyticsScript(
+      'meta-pixel-script',
+      'https://connect.facebook.net/en_US/fbevents.js'
+    );
+  }
+
+  function loadAnalyticsVendors() {
+    if (getConsent() !== 'granted' || window.analyticsVendorsLoaded) return;
+    window.analyticsVendorsLoaded = true;
+
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function() {
+      window.dataLayer.push(arguments);
+    };
+    window.gtag('consent', 'default', {
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+      analytics_storage: 'denied',
+      wait_for_update: 500
+    });
+    window.gtag('consent', 'update', {
+      analytics_storage: 'granted',
+      ad_storage: 'granted',
+      ad_user_data: 'granted',
+      ad_personalization: 'granted'
+    });
+    window.gtag('js', new Date());
+    window.gtag('config', analyticsConfig.ga4Id, {
+      send_page_view: true,
+      linker: { domains: [analyticsConfig.blogDomain] }
+    });
+    window.gtag('set', 'user_properties', {
+      marketing_channel: attribution.channel,
+      utm_source: attribution.utm_source || '(direct)',
+      utm_medium: attribution.utm_medium || '(none)',
+      utm_campaign: attribution.utm_campaign || '(none)'
+    });
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+
+    appendAnalyticsScript(
+      'google-analytics-script',
+      `https://www.googletagmanager.com/gtag/js?id=${analyticsConfig.ga4Id}`
+    );
+    appendAnalyticsScript(
+      'google-tag-manager-script',
+      `https://www.googletagmanager.com/gtm.js?id=${analyticsConfig.gtmId}`
+    );
+    loadMetaPixel();
+    loadPostHog();
+  }
+
+  function scheduleAnalyticsVendors() {
+    if (getConsent() !== 'granted') return;
+    const loadWhenIdle = function() {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(loadAnalyticsVendors, { timeout: 2500 });
+      } else {
+        window.setTimeout(loadAnalyticsVendors, 1500);
+      }
+    };
+
+    if (document.readyState === 'complete') {
+      loadWhenIdle();
+    } else {
+      window.addEventListener('load', loadWhenIdle, { once: true });
+    }
+  }
+
+  function loadNewsletterFormWhenVisible() {
+    const form = document.querySelector('.formkit-form');
+    if (!form) return;
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://f.convertkit.com/ckjs/ck.5.js';
+    script.onerror = function() {
+      console.error('Unable to load the newsletter form.');
+    };
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(function(entries) {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          document.head.appendChild(script);
+        }
+      }, { rootMargin: '300px' });
+      observer.observe(form);
+    } else {
+      window.addEventListener('load', function() {
+        window.setTimeout(function() {
+          document.head.appendChild(script);
+        }, 1500);
+      }, { once: true });
+    }
+  }
+
+  function setConsent(granted, deferAnalytics = false) {
     localStorage.setItem(consentKey, granted ? 'granted' : 'denied');
-    if (typeof window.gtag === 'function') {
+    if (granted) {
+      if (deferAnalytics) scheduleAnalyticsVendors();
+      else loadAnalyticsVendors();
+    } else if (typeof window.gtag === 'function') {
       window.gtag('consent', 'update', {
-        analytics_storage: granted ? 'granted' : 'denied',
-        ad_storage: granted ? 'granted' : 'denied',
-        ad_user_data: granted ? 'granted' : 'denied',
-        ad_personalization: granted ? 'granted' : 'denied'
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied'
       });
+    }
+    if (!granted && typeof window.fbq === 'function') {
+      window.fbq('consent', 'revoke');
     }
     if (window.posthog) {
       if (granted) {
@@ -75,14 +230,6 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   attribution.channel = getChannel(document.referrer || window.location.href);
 
-  if (typeof window.gtag === 'function') {
-    window.gtag('set', 'user_properties', {
-      marketing_channel: attribution.channel,
-      utm_source: attribution.utm_source || '(direct)',
-      utm_medium: attribution.utm_medium || '(none)',
-      utm_campaign: attribution.utm_campaign || '(none)'
-    });
-  }
   if (window.posthog && typeof window.posthog.register === 'function') {
     window.posthog.register(attribution);
   }
@@ -109,8 +256,9 @@ document.addEventListener('DOMContentLoaded', function() {
       banner.remove();
     });
   } else {
-    setConsent(consent === 'granted');
+    setConsent(consent === 'granted', true);
   }
+  loadNewsletterFormWhenVisible();
 
   document.querySelectorAll('a[href]').forEach((anchor) => {
     anchor.addEventListener('click', function () {
@@ -326,11 +474,13 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     link.addEventListener('click', function () {
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({
-        event: 'whatsapp_click',
-        link_url: link.href
-      });
+      if (getConsent() === 'granted') {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          event: 'whatsapp_click',
+          link_url: link.href
+        });
+      }
       capture('whatsapp_click', {
         link_text: (link.textContent || '').trim().slice(0, 120),
         ...attribution

@@ -151,26 +151,40 @@ test("Build: Title & Description Validation", async (t) => {
 });
 
 test("Build: Analytics & Integrations Preservation", async (t) => {
-  await t.test("GA4, GTM, and PostHog integrations are preserved across all pages", () => {
+  const analyticsScript = fs.readFileSync(path.join(root, "script.js"), "utf8");
+
+  await t.test("Analytics integrations are configured in the consent-aware loader", () => {
+    assert.ok(analyticsScript.includes(siteConfig.integrations.ga4Id), "GA4 ID must be in script.js");
+    assert.ok(analyticsScript.includes(siteConfig.integrations.gtmId), "GTM ID must be in script.js");
+    assert.ok(analyticsScript.includes(siteConfig.integrations.metaPixelId), "Meta Pixel ID must be in script.js");
+    assert.ok(analyticsScript.includes("'/posthog-init.js'"), "PostHog must load from the consent-aware loader");
+  });
+
+  await t.test("Pages defer site JavaScript and do not load analytics vendors statically", () => {
     for (const file of htmlFiles) {
       const relPath = path.relative(root, file);
       const html = fs.readFileSync(file, "utf8");
 
-      assert.ok(html.includes(siteConfig.integrations.ga4Id), `Missing GA4 ID (${siteConfig.integrations.ga4Id}) in ${relPath}`);
-      assert.ok(html.includes(siteConfig.integrations.gtmId), `Missing GTM ID (${siteConfig.integrations.gtmId}) in ${relPath}`);
-      assert.ok(html.includes("posthog-init.js") || html.includes("posthog"), `Missing PostHog initialization in ${relPath}`);
+      if (relPath !== "404.html") {
+        assert.match(html, /<script\b(?=[^>]*src=["'][^"']*script\.js["'])[^>]*\bdefer\b/i, `Site JavaScript must be deferred in ${relPath}`);
+      }
+      assert.ok(!html.includes("googletagmanager.com/gtag/js"), `GA4 must not load before consent in ${relPath}`);
+      assert.ok(!html.includes("googletagmanager.com/gtm.js"), `GTM must not load before consent in ${relPath}`);
+      assert.ok(!html.includes("/posthog-init.js"), `PostHog must not load before consent in ${relPath}`);
+      if (relPath !== "thank-you.html") {
+        assert.ok(!html.includes("connect.facebook.net/en_US/fbevents.js"), `Meta Pixel must not load before consent in ${relPath}`);
+      }
     }
   });
 
-  await t.test("GA4 and GTM bootstraps are included exactly once per page", () => {
-    for (const file of htmlFiles) {
-      const relPath = path.relative(root, file);
-      const html = fs.readFileSync(file, "utf8");
-
-      assert.equal((html.match(/googletagmanager\.com\/gtag\/js\?id=/g) || []).length, 1, `Expected one GA4 loader in ${relPath}`);
-      assert.equal((html.match(/googletagmanager\.com\/gtm\.js\?id=/g) || []).length, 1, `Expected one GTM loader in ${relPath}`);
-      assert.equal((html.match(/googletagmanager\.com\/ns\.html\?id=/g) || []).length, 1, `Expected one GTM noscript iframe in ${relPath}`);
-    }
+  await t.test("Analytics vendors load only after explicit consent", () => {
+    assert.match(analyticsScript, /if \(getConsent\(\) !== 'granted' \|\| window\.analyticsVendorsLoaded\) return;/);
+    assert.match(analyticsScript, /function scheduleAnalyticsVendors\(\)/);
+    assert.match(analyticsScript, /loadNewsletterFormWhenVisible/);
+    assert.match(analyticsScript, /new IntersectionObserver/);
+    assert.ok(!fs.readFileSync(path.join(root, "index.html"), "utf8").includes("f.convertkit.com/ckjs/ck.5.js"), "Newsletter script must not load before its form is visible");
+    const posthogScript = fs.readFileSync(path.join(root, "posthog-init.js"), "utf8");
+    assert.match(posthogScript, /localStorage\.getItem\("mowarson_analytics_consent"\) !== "granted"/);
   });
 });
 

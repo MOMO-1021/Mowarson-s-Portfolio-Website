@@ -6,6 +6,7 @@ const root = process.cwd();
 const sitemapFile = path.join(root, "sitemap.xml");
 const redirectsFile = path.join(root, "_redirects");
 const postsJsonPath = path.join(root, "data", "posts.json");
+const analyticsScript = fs.readFileSync(path.join(root, "script.js"), "utf8");
 
 function fail(msg) {
   console.error(`❌ CHECK FAILED: ${msg}`);
@@ -347,23 +348,30 @@ for (const filePath of htmlFiles) {
     }
   }
 
-  // Check 6.5: Integrations preserved (GA4, GTM, PostHog)
-  if (!html.includes(siteConfig.integrations.ga4Id)) {
-    fail(`Accidental removal of GA4 (${siteConfig.integrations.ga4Id}) in ${relPath}`);
+  // Check 6.5: Site code is deferred and vendor scripts are not eagerly embedded
+  if (relPath !== "404.html" &&
+      !/<script\b(?=[^>]*src=["'][^"']*script\.js["'])[^>]*\bdefer\b/i.test(html)) {
+    fail(`Site JavaScript is not deferred in ${relPath}`);
   }
-  if (!html.includes(siteConfig.integrations.gtmId)) {
-    fail(`Accidental removal of GTM (${siteConfig.integrations.gtmId}) in ${relPath}`);
+  if (html.includes("googletagmanager.com/gtag/js") ||
+      html.includes("googletagmanager.com/gtm.js") ||
+      html.includes("/posthog-init.js")) {
+    fail(`Analytics vendor script is loaded before consent in ${relPath}`);
   }
-  if (!html.includes("posthog-init.js") && !html.includes("posthog")) {
-    fail(`Accidental removal of PostHog in ${relPath}`);
-  }
+}
+
+if (!analyticsScript.includes(siteConfig.integrations.ga4Id) ||
+    !analyticsScript.includes(siteConfig.integrations.gtmId) ||
+    !analyticsScript.includes(siteConfig.integrations.metaPixelId) ||
+    !analyticsScript.includes("/posthog-init.js")) {
+  fail("Consent-aware analytics loader is missing GA4, GTM, Meta, or PostHog configuration");
 }
 
 pass("All HTML pages contain exactly 1 title");
 pass("All indexable HTML pages contain exactly 1 meta description");
 pass("All indexable HTML pages have valid, verified canonical URLs");
 pass("All pages have valid JSON-LD schemas matching specification");
-pass("All integrations (GA4, GTM, PostHog) are fully preserved across all pages");
+pass("Analytics vendors are loaded only after consent and site JavaScript is deferred");
 
 console.log("\n🎉 ALL BUILD & DYNAMIC SEO VALIDATIONS PASSED!");
 process.exit(0);

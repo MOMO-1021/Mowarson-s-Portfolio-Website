@@ -1,5 +1,6 @@
 (function () {
   const isDevelopment = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  let initialization;
 
   function reportMissing(variableName) {
     if (isDevelopment) {
@@ -7,7 +8,12 @@
     }
   }
 
-  fetch("/api/config")
+  window.initializePostHog = function () {
+    if (localStorage.getItem("mowarson_analytics_consent") !== "granted" || initialization) {
+      return initialization;
+    }
+
+    initialization = fetch("/api/config")
     .then((response) => (response.ok ? response.json() : {}))
     .then(({ posthog_key: key, posthog_host: host }) => {
       if (!key) {
@@ -58,4 +64,10 @@
       document.head.appendChild(script);
     })
     .catch(() => reportMissing("POSTHOG_PROJECT_TOKEN"));
+    return initialization;
+  };
+
+  if (localStorage.getItem("mowarson_analytics_consent") === "granted") {
+    window.initializePostHog();
+  }
 })();
