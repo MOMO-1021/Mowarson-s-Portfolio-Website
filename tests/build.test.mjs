@@ -218,7 +218,8 @@ test("Build: Render-blocking font and link accessibility regressions", async (t)
 
     assert.equal(readLinks.length, 3, "Each homepage article card should have one read link");
     for (const [, attributes, text] of readLinks) {
-      assert.match(text.trim(), /^Read More$/);
+      assert.match(text, /^Read More/);
+      assert.match(text, /<span class="visually-hidden"\s*>:[^<]+<\/span\s*>/);
       assert.match(attributes, /aria-label="Read: [^"]+"/);
     }
   });
@@ -230,7 +231,8 @@ test("Build: Render-blocking font and link accessibility regressions", async (t)
 
     assert.equal(readLinks.length, 3, "Each blog card should have one read link");
     for (const [, attributes, text] of readLinks) {
-      assert.match(text.trim(), /^Read More$/);
+      assert.match(text, /^Read More/);
+      assert.match(text, /<span class="visually-hidden"\s*>:[^<]+<\/span\s*>/);
       assert.match(attributes, /aria-label="Read: [^"]+"/);
     }
   });

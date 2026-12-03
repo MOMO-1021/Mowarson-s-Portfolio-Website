@@ -394,7 +394,7 @@ function updateBlogIndex(publishedPosts) {
               href="blog/${p.slug}.html"
               class="btn-small"
               aria-label="Read: ${p.title}"
-              >Read More</a
+              >Read More<span class="visually-hidden">: ${p.title}</span></a
             >
           </div>`
     )
