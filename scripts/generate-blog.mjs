@@ -90,7 +90,9 @@ function renderBlogPostHtml(post) {
   <meta name="description" content="${post.description}">
   <link rel="canonical" href="${canonicalUrl}" />
   <link rel="stylesheet" href="../style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="icon" href="../assets/favicon.png" type="image/png" />
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
   
@@ -392,7 +394,7 @@ function updateBlogIndex(publishedPosts) {
               ${p.description}
             </p>
             <a href="blog/${p.slug}.html" class="btn-small"
-              >Read More</a
+              >Read: ${p.title}</a
             >
           </div>`
     )

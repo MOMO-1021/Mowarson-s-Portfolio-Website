@@ -161,4 +161,39 @@ test("Build: Analytics & Integrations Preservation", async (t) => {
       assert.ok(html.includes("posthog-init.js") || html.includes("posthog"), `Missing PostHog initialization in ${relPath}`);
     }
   });
+
+  await t.test("GA4 and GTM bootstraps are included exactly once per page", () => {
+    for (const file of htmlFiles) {
+      const relPath = path.relative(root, file);
+      const html = fs.readFileSync(file, "utf8");
+
+      assert.equal((html.match(/googletagmanager\.com\/gtag\/js\?id=/g) || []).length, 1, `Expected one GA4 loader in ${relPath}`);
+      assert.equal((html.match(/googletagmanager\.com\/gtm\.js\?id=/g) || []).length, 1, `Expected one GTM loader in ${relPath}`);
+      assert.equal((html.match(/googletagmanager\.com\/ns\.html\?id=/g) || []).length, 1, `Expected one GTM noscript iframe in ${relPath}`);
+    }
+  });
+});
+
+test("Build: Render-blocking font and link accessibility regressions", async (t) => {
+  await t.test("Google Fonts stylesheets do not block rendering", () => {
+    for (const file of htmlFiles) {
+      const relPath = path.relative(root, file);
+      const html = fs.readFileSync(file, "utf8");
+      const activeMarkup = html.replace(/<noscript\b[\s\S]*?<\/noscript>/gi, "");
+      const fontLinks = activeMarkup.match(/<link\b(?=[^>]*href=["']https:\/\/fonts\.googleapis\.com\/css2?[^"']*["'])[^>]*>/gi) || [];
+
+      for (const link of fontLinks) {
+        assert.match(link, /media=["']print["']/i, `Google Fonts link must be non-blocking in ${relPath}`);
+        assert.match(link, /onload=/i, `Google Fonts link must switch media after load in ${relPath}`);
+      }
+    }
+  });
+
+  await t.test("Homepage blog links have descriptive names", () => {
+    const indexHtml = fs.readFileSync(path.join(root, "index.html"), "utf8");
+    assert.ok(!/>Read More<\/a/i.test(indexHtml), "Generic Read More links should be replaced with descriptive text");
+    assert.ok(indexHtml.includes("Read: SEO-friendly website design tips"), "SEO article link should name its destination");
+    assert.ok(indexHtml.includes("Read: lead generation strategies"), "Lead generation article link should name its destination");
+    assert.ok(indexHtml.includes("Read: choosing a web design consultant"), "Consultant article link should name its destination");
+  });
 });

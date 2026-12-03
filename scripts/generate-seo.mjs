@@ -425,13 +425,19 @@ function updateHtml(relativePath, filePath, existingSitemapDates) {
   // 1. Clean up old GA4 scripts and orphan comments
   html = html.replace(/(?:[ \t]*<!-- Google Analytics 4 with consent mode -->\s*)+/gi, "");
   html = html.replace(/(?:[ \t]*<!-- Google tag \(gtag\.js\) -->\s*)+/gi, "");
+  html = html.replace(/(?:[ \t]*<!-- GA4 Measurement ID: [^>]+ -->\s*)+/gi, "");
   html = html.replace(/<script[^>]*src=["']https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=[^"']+["'][^>]*><\/script>\s*/gi, "");
   html = html.replace(/<script[^>]*>[\s\S]*?gtag\("consent"[\s\S]*?<\/script>\s*/gi, "");
+  html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (script) =>
+    /\bgtag\s*\(\s*["']config["']/.test(script) ? "" : script
+  );
 
   // 2. Clean up old GTM script and orphan comments in <head>
   html = html.replace(/(?:[ \t]*<!-- Google Tag Manager -->\s*)+/gi, "");
   html = html.replace(/<!-- Google Tag Manager -->[\s\S]*?(?=<!-- Google Analytics 4|<!-- Google Tag Manager container|<\/head>)/gi, "");
-  html = html.replace(/<script[^>]*>[\s\S]*?'GTM-5N6TFGZT'[\s\S]*?<\/script>\s*/gi, "");
+  html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, (script) =>
+    script.includes(siteConfig.integrations.gtmId) ? "" : script
+  );
 
   // Build clean unified GA4 and GTM snippet for <head>
   const analyticsBootstrap = `    <!-- Google Analytics 4 with consent mode -->
@@ -469,20 +475,40 @@ function updateHtml(relativePath, filePath, existingSitemapDates) {
   html = html.replace(/<head([^>]*)>\s*/i, (match, attrs) => `<head${attrs}>\n${analyticsBootstrap}${gtmBootstrap}`);
 
   // 3. Clean up and ensure GTM noscript in <body>
-  html = html.replace(/(?:[ \t]*<!-- Google Tag Manager \(noscript\) -->\s*)+<noscript>[\s\S]*?GTM-5N6TFGZT[\s\S]*?<\/noscript>\s*/gi, "");
+  html = html.replace(/(?:[ \t]*<!-- Google Tag Manager \(noscript\) -->\s*)+/gi, "");
+  html = html.replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, (noscript) =>
+    noscript.includes(`googletagmanager.com/ns.html?id=${siteConfig.integrations.gtmId}`) ? "" : noscript
+  );
   const gtmNoscript = `    <!-- Google Tag Manager (noscript) -->
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${siteConfig.integrations.gtmId}"
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 `;
   html = html.replace(/<body([^>]*)>\s*/i, (match, attrs) => `<body${attrs}>\n${gtmNoscript}`);
 
-  // 4. Ensure PostHog script is present before script.js
+  // 4. Load Google Fonts without blocking the initial render
+  const googleFontsPattern = /<link\b(?=[^>]*href=["']https:\/\/fonts\.googleapis\.com\/css2?[^"']*["'])[^>]*>/gi;
+  const googleFontsLinks = html.match(googleFontsPattern) || [];
+  if (googleFontsLinks.length) {
+    html = html.replace(googleFontsPattern, (link) => {
+      if (/\bmedia\s*=/i.test(link)) return link;
+      const asyncLink = link.replace(/\s*\/?>$/, "").trimEnd() + ` media="print" onload="this.media='all'" />`;
+      return asyncLink;
+    });
+
+    if (!/rel=["']preconnect["'][^>]*href=["']https:\/\/fonts\.googleapis\.com/i.test(html)) {
+      html = html.replace(/<head([^>]*)>\s*/i, (match, attrs) =>
+        `<head${attrs}>\n  <link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n`
+      );
+    }
+  }
+
+  // 5. Ensure PostHog script is present before script.js
   if (!/posthog-init\.js/.test(html)) {
     html = html.replace(/<script\b[^>]*src=["'][^"']*script\.js["'][^>]*><\/script>/i,
       '<script src="/posthog-init.js"></script>\n    $&');
   }
 
-  // 5. Ensure Canonical URL tag is correct and not duplicated on indexable / designated pages
+  // 6. Ensure Canonical URL tag is correct and not duplicated on indexable / designated pages
   const blogPostsMap = getBlogPostsMap();
   const pageCfg = siteConfig.pages[relativePath] || blogPostsMap[relativePath];
   const isExcluded = relativePath === "404.html" || relativePath === "thank-you.html";
@@ -516,7 +542,7 @@ function updateHtml(relativePath, filePath, existingSitemapDates) {
     }
   }
 
-  // 6. Update footer with centralized social links & legal links
+  // 7. Update footer with centralized social links & legal links
   const socialLinks = siteConfig.socialProfiles.map((url) => {
     let name = "Social";
     if (url.includes("facebook")) name = "Facebook";
@@ -551,7 +577,7 @@ function updateHtml(relativePath, filePath, existingSitemapDates) {
     html = html.replace(/<\/body>/i, `\n${footerMarkup}\n</body>`);
   }
 
-  // 7. Clean up and regenerate JSON-LD schema
+  // 8. Clean up and regenerate JSON-LD schema
   html = html.replace(/[ \t]*<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>\s*/gi, "");
   const schema = buildPageSchema(relativePath, html, filePath, existingSitemapDates);
 
