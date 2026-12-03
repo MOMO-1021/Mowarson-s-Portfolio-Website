@@ -761,6 +761,13 @@ footer a:hover {
   .hero-offer-banner {
     display: none !important;
   }
+  .pricing-bundle-callout {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .pricing-bundle-callout > span:last-child {
+    width: 100%;
+  }
 
   /* "What You Get" / package sections use inline `grid-template-columns: 1fr 1fr`.
      Force them to single-column on small phones to prevent cramped/cut-off text. */

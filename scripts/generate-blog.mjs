@@ -390,8 +390,11 @@ function updateBlogIndex(publishedPosts) {
             <p>
               ${p.description}
             </p>
-            <a href="blog/${p.slug}.html" class="btn-small"
-              >Read: ${p.title}</a
+            <a
+              href="blog/${p.slug}.html"
+              class="btn-small"
+              aria-label="Read: ${p.title}"
+              >Read More</a
             >
           </div>`
     )

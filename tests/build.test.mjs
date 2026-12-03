@@ -210,4 +210,16 @@ test("Build: Render-blocking font and link accessibility regressions", async (t)
     assert.ok(indexHtml.includes("Read: lead generation strategies"), "Lead generation article link should name its destination");
     assert.ok(indexHtml.includes("Read: choosing a web design consultant"), "Consultant article link should name its destination");
   });
+
+  await t.test("Blog listing cards use concise visible links with descriptive names", () => {
+    const blogHtml = fs.readFileSync(path.join(root, "blog.html"), "utf8");
+    const readLinks = [...blogHtml.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi)]
+      .filter(([, attributes]) => attributes.includes('class="btn-small"'));
+
+    assert.equal(readLinks.length, 3, "Each blog card should have one read link");
+    for (const [, attributes, text] of readLinks) {
+      assert.match(text.trim(), /^Read More$/);
+      assert.match(attributes, /aria-label="Read: [^"]+"/);
+    }
+  });
 });
