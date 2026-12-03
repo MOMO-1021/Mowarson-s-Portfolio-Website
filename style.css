@@ -287,6 +287,24 @@ p {
 
 .hero-title {
   max-width: 850px;
+  text-wrap: balance;
+}
+
+.hero-title-accent {
+  color: #2563eb;
+}
+
+.hero-title-mobile {
+  display: none;
+}
+
+.hero-title-mobile-break {
+  display: none;
+}
+
+.hero-desc-mobile,
+.hero-offer-copy-mobile {
+  display: none;
 }
 
 .hero p {
@@ -467,6 +485,30 @@ footer a:hover {
   .page-hero-title {
     font-size: 2.3rem !important;
     line-height: 1.28 !important;
+  }
+  .hero-title-desktop {
+    display: none;
+  }
+  .hero-title-mobile {
+    display: inline;
+  }
+  .whatsapp-float {
+    width: 48px;
+    height: 48px;
+    right: 12px;
+    bottom: 10px;
+  }
+  .whatsapp-float img {
+    width: 28px;
+    height: 28px;
+  }
+  .hero-desc-desktop,
+  .hero-offer-copy-desktop {
+    display: none;
+  }
+  .hero-desc-mobile,
+  .hero-offer-copy-mobile {
+    display: inline;
   }
   .hero-desc {
     font-size: 1.05rem !important;
@@ -767,8 +809,8 @@ footer a:hover {
   .hero h1,
   .hero-title,
   .page-hero-title {
-    font-size: 2.15rem !important;
-    line-height: 1.32 !important;
+    font-size: 2.05rem !important;
+    line-height: 1.38 !important;
   }
   .hero-desc {
     font-size: 1rem !important;
@@ -809,7 +851,19 @@ footer a:hover {
     line-height: 1.4;
   }
   .hero {
-    padding: 40px 0 28px;
+    padding: 32px 0 28px;
+  }
+  .hero .container {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+  .hero .hero-title {
+    width: calc(100% + 16px);
+    font-size: 2.03rem !important;
+    line-height: 1.4 !important;
+  }
+  .hero-title-mobile-break {
+    display: block;
   }
   .btn {
     margin-right: 0;

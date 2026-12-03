@@ -273,8 +273,8 @@ function renderBlogPostHtml(post) {
         box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04) !important;
       }
       .blog-post h1 {
-        font-size: 2.15rem !important;
-        line-height: 1.32 !important;
+        font-size: 2.05rem !important;
+        line-height: 1.38 !important;
         margin-bottom: 14px !important;
       }
       .blog-post h2 {
