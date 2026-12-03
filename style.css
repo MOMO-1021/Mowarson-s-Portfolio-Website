@@ -278,15 +278,15 @@ p {
   border-radius: 0 0 40px 40px;
 }
 
-.hero h1 {
-  font-size: 3.5rem;
-  max-width: 800px;
+.hero h1,
+.hero-title,
+.page-hero-title {
+  font-size: 3.2rem;
+  line-height: 1.2;
 }
 
 .hero-title {
-  font-size: 3.4rem;
   max-width: 850px;
-  line-height: 1.15;
 }
 
 .hero p {
@@ -456,13 +456,17 @@ footer a:hover {
   main {
     padding: 28px 0 48px;
   }
+  .hero {
+    padding: 48px 0 36px;
+  }
   h1 {
     font-size: 2.2rem;
   }
   .hero h1,
-  .hero-title {
-    font-size: 2.2rem !important;
-    line-height: 1.2 !important;
+  .hero-title,
+  .page-hero-title {
+    font-size: 2.3rem !important;
+    line-height: 1.28 !important;
   }
   .hero-desc {
     font-size: 1.05rem !important;
@@ -629,19 +633,25 @@ footer a:hover {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
-    gap: 10px !important;
-    border-radius: 20px !important;
-    padding: 16px 18px !important;
-    margin-bottom: 24px !important;
+    gap: 6px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin-bottom: 20px !important;
+    background: transparent !important;
+    box-shadow: none !important;
     max-width: 100% !important;
     width: 100% !important;
   }
   .hero-offer-pill {
     align-self: flex-start !important;
+    background: #dbeafe !important;
+    color: #1e40af !important;
+    font-size: 0.66rem !important;
   }
   .hero-offer-text {
-    font-size: 0.95rem !important;
-    line-height: 1.5 !important;
+    font-size: 0.9rem !important;
+    line-height: 1.45 !important;
     display: block !important;
   }
 
@@ -755,9 +765,10 @@ footer a:hover {
     font-size: 1.85rem;
   }
   .hero h1,
-  .hero-title {
-    font-size: 1.85rem !important;
-    line-height: 1.22 !important;
+  .hero-title,
+  .page-hero-title {
+    font-size: 2.15rem !important;
+    line-height: 1.32 !important;
   }
   .hero-desc {
     font-size: 1rem !important;
@@ -798,7 +809,7 @@ footer a:hover {
     line-height: 1.4;
   }
   .hero {
-    padding: 32px 0 24px;
+    padding: 40px 0 28px;
   }
   .btn {
     margin-right: 0;
