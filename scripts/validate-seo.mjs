@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { findSiteHtmlFiles } from "./html-files.mjs";
 import { siteConfig } from "./site-config.mjs";
 
 const root = process.cwd();
@@ -15,16 +16,6 @@ function fail(msg) {
 
 function pass(msg) {
   console.log(`✅ ${msg}`);
-}
-
-function findHtmlFiles(directory, files = []) {
-  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-    if (entry.name.startsWith(".") || entry.name === "node_modules" || entry.name === "scripts") continue;
-    const fullPath = path.join(directory, entry.name);
-    if (entry.isDirectory()) findHtmlFiles(fullPath, files);
-    else if (entry.isFile() && entry.name.endsWith(".html")) files.push(fullPath);
-  }
-  return files;
 }
 
 function isNoindex(html) {
@@ -44,7 +35,7 @@ function readRedirectUrls() {
   return urls;
 }
 
-const htmlFiles = findHtmlFiles(root);
+const htmlFiles = findSiteHtmlFiles(root);
 const redirectUrls = readRedirectUrls();
 const isPreviewValidation = process.argv.includes("--preview") ||
   process.env.IS_PREVIEW === "true" ||

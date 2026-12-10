@@ -5,3 +5,4 @@ node_modules/
 .netlify
 .neon
 netlify-env-backup.txt
+scratch-chrome-profile*/

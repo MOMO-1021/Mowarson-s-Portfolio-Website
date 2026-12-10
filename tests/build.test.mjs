@@ -4,27 +4,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { findSiteHtmlFiles } from "../scripts/html-files.mjs";
 import { siteConfig } from "../scripts/site-config.mjs";
 
 const root = process.cwd();
 const sitemapPath = path.join(root, "sitemap.xml");
 
-function findHtmlFiles(directory, files = []) {
-  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-    if (entry.name.startsWith(".") || entry.name === "node_modules" || entry.name === "scripts" || entry.name === "tests") {
-      continue;
-    }
-    const fullPath = path.join(directory, entry.name);
-    if (entry.isDirectory()) {
-      findHtmlFiles(fullPath, files);
-    } else if (entry.isFile() && entry.name.endsWith(".html")) {
-      files.push(fullPath);
-    }
-  }
-  return files;
-}
-
-const htmlFiles = findHtmlFiles(root);
+const htmlFiles = findSiteHtmlFiles(root);
 
 test("Build: Sitemap XML Validation", async (t) => {
   await t.test("sitemap.xml exists and has valid XML declaration and root tag", () => {

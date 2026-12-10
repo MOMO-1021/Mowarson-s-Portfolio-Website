@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
+import { findSiteHtmlFiles } from "./html-files.mjs";
 import { siteConfig } from "./site-config.mjs";
 
 const root = process.cwd();
@@ -118,16 +119,6 @@ function getRealLastModifiedDate(filePath, relativePath, existingSitemapDates = 
   } catch {
     return new Date().toISOString().slice(0, 10);
   }
-}
-
-function findHtmlFiles(directory, files = []) {
-  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-    if (entry.name.startsWith(".") || entry.name === "node_modules" || entry.name === "scripts") continue;
-    const fullPath = path.join(directory, entry.name);
-    if (entry.isDirectory()) findHtmlFiles(fullPath, files);
-    else if (entry.isFile() && entry.name.endsWith(".html")) files.push(fullPath);
-  }
-  return files;
 }
 
 function extractBlogData(relativePath, html, filePath, existingSitemapDates) {
@@ -569,7 +560,7 @@ function updateHtml(relativePath, filePath, existingSitemapDates) {
 // Main Execution
 const existingSitemapDates = readExistingSitemapDates(outputFile);
 const blogPostsMap = getBlogPostsMap();
-const htmlFiles = findHtmlFiles(root);
+const htmlFiles = findSiteHtmlFiles(root);
 const sitemapEntries = [];
 
 for (const filePath of htmlFiles) {
