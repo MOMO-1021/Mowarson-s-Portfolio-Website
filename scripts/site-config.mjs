@@ -27,6 +27,7 @@ export const siteConfig = {
     email: "mowarsondeveloper@gmail.com",
     telephone: "+916009825938",
     contactType: "customer service",
+    primaryRegion: "North-East India",
     areaServed: "India"
   },
 
@@ -44,7 +45,7 @@ export const siteConfig = {
     {
       id: "service-seo-website",
       name: "SEO-Optimized Website & Monthly SEO Packages",
-      description: "Complete SEO-optimized website design paired with monthly SEO packages, local Business SEO, Technical SEO, and SEO blog management to maximize online visibility and convert prospective customers.",
+      description: "Complete SEO-optimized website design paired with monthly SEO packages, local Business SEO, Technical SEO, and SEO blog management for ambitious business founders and entrepreneurs across North-East India to maximize online visibility and convert prospective customers.",
       price: "8000",
       priceCurrency: "INR",
       url: "https://mowarsondeveloper.netlify.app/pay.html?service=seo",

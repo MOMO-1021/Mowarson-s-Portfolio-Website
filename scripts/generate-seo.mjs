@@ -173,10 +173,16 @@ function buildPageSchema(relativePath, html, filePath, existingSitemapDates) {
   const title = readMatch(html, /<title[^>]*>([\s\S]*?)<\/title>/i, relativePath);
   const description = readMatch(html, /<meta\s+[^>]*name=["']description["'][^>]*content=["']([^"']+)["']/i, "");
 
+  const areaServedSchema = [
+    { "@type": "Place", "name": siteConfig.contactDetails.primaryRegion || "North-East India" },
+    { "@type": "Country", "name": siteConfig.contactDetails.areaServed }
+  ];
+
   const organization = {
     "@type": "Organization",
     "@id": `${siteConfig.productionUrl}/#organization`,
     "name": siteConfig.organizationName,
+    "description": "Mowarson Developer builds SEO-optimized websites and monthly SEO packages for ambitious business founders and entrepreneurs in North-East India to boost online visibility, trust, and customer conversions.",
     "url": siteConfig.productionUrl,
     "logo": {
       "@type": "ImageObject",
@@ -184,6 +190,7 @@ function buildPageSchema(relativePath, html, filePath, existingSitemapDates) {
     },
     "email": siteConfig.contactDetails.email,
     "telephone": siteConfig.contactDetails.telephone,
+    "areaServed": areaServedSchema,
     "sameAs": siteConfig.socialProfiles
   };
 
@@ -206,7 +213,8 @@ function buildPageSchema(relativePath, html, filePath, existingSitemapDates) {
       "name": siteConfig.organizationName,
       "url": siteConfig.productionUrl,
       "provider": { "@id": `${siteConfig.productionUrl}/#organization` },
-      "areaServed": { "@type": "Country", "name": siteConfig.contactDetails.areaServed },
+      "description": "SEO-optimized websites, monthly SEO packages, Local Business SEO, Technical SEO, and SEO blog management for ambitious business founders and entrepreneurs in North-East India.",
+      "areaServed": areaServedSchema,
       "priceRange": "₹8000",
       "serviceType": [
         "SEO-Optimized Website Design",
@@ -250,7 +258,7 @@ function buildPageSchema(relativePath, html, filePath, existingSitemapDates) {
         "name": s.name,
         "description": s.description,
         "provider": { "@id": `${siteConfig.productionUrl}/#organization` },
-        "areaServed": { "@type": "Country", "name": siteConfig.contactDetails.areaServed },
+        "areaServed": areaServedSchema,
         "offers": {
           "@type": "Offer",
           "price": s.price,
@@ -283,7 +291,8 @@ function buildPageSchema(relativePath, html, filePath, existingSitemapDates) {
       "url": canonicalUrl,
       "image": siteConfig.defaultImage,
       "jobTitle": "Professional SEO Web Developer",
-      "description": "Professional SEO Web Developer who makes SEO-Optimized websites to boost Online Visibility and Trust for Ambitious Startups & Businesses.",
+      "description": "Professional SEO Web Developer based in North-East India who makes SEO-Optimized websites to boost Online Visibility and Trust for Ambitious Business Founders, Entrepreneurs, Startups & Businesses across North-East India.",
+      "homeLocation": { "@type": "Place", "name": siteConfig.contactDetails.primaryRegion || "North-East India" },
       "knowsAbout": [
         "SEO-Optimized Website Design",
         "Monthly SEO Packages",
@@ -315,7 +324,7 @@ function buildPageSchema(relativePath, html, filePath, existingSitemapDates) {
       "telephone": siteConfig.contactDetails.telephone,
       "email": siteConfig.contactDetails.email,
       "contactType": siteConfig.contactDetails.contactType,
-      "areaServed": { "@type": "Country", "name": siteConfig.contactDetails.areaServed }
+      "areaServed": areaServedSchema
     });
   }
 
