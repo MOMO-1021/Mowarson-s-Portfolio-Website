@@ -3554,6 +3554,18 @@ ul.formkit-alert-error:empty,
     border-radius: 20px !important;
   }
 
+  .service-card-price {
+    display: none;
+  }
+
+  .service-card-footer {
+    justify-content: flex-start !important;
+  }
+
+  .service-card-footer .btn-small {
+    margin-bottom: 0;
+  }
+
   .blog-post {
     padding: 28px 20px !important;
     border-radius: 24px !important;
