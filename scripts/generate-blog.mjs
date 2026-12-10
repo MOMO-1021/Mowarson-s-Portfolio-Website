@@ -80,6 +80,15 @@ async function fetchPublishedPosts() {
 function renderBlogPostHtml(post) {
   const canonicalUrl = post.canonical_url || `${siteConfig.productionUrl}/blog/${post.slug}.html`;
   const breadcrumbName = post.breadcrumbName || post.title.split("–")[0].split("-")[0].trim();
+  const keywordsList = Array.isArray(post.keywords) && post.keywords.length > 0
+    ? [...post.keywords, "North-East India", "Mowarson Developer"]
+    : ["SEO Website Design", "North-East India", "Mowarson Developer"];
+  const keywordsContent = keywordsList.join(", ");
+  const imageUrl = post.featured_image || siteConfig.defaultImage;
+  const authorName = post.author || "Mowarson Developer";
+  const publishedIso = post.published_at || "2026-03-25T14:32:49Z";
+  const modifiedIso = post.updated_at || publishedIso;
+  const section = post.articleSection || "SEO & Web Design";
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -88,6 +97,10 @@ function renderBlogPostHtml(post) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>${post.title}</title>
   <meta name="description" content="${post.description}">
+  <meta name="keywords" content="${keywordsContent}">
+  <meta name="author" content="${authorName}">
+  <meta name="geo.region" content="IN">
+  <meta name="geo.placename" content="North-East India">
   <link rel="canonical" href="${canonicalUrl}" />
   <link rel="stylesheet" href="../style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,8 +110,29 @@ function renderBlogPostHtml(post) {
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
   
   <!-- Hreflang tags -->
+  <link rel="alternate" hreflang="en-IN" href="${canonicalUrl}">
   <link rel="alternate" hreflang="en" href="${canonicalUrl}">
   <link rel="alternate" hreflang="x-default" href="${canonicalUrl}">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="${siteConfig.siteName}" />
+  <meta property="og:locale" content="en_IN" />
+  <meta property="og:title" content="${post.title}" />
+  <meta property="og:description" content="${post.description}" />
+  <meta property="og:url" content="${canonicalUrl}" />
+  <meta property="og:image" content="${imageUrl}" />
+  <meta property="article:published_time" content="${publishedIso}" />
+  <meta property="article:modified_time" content="${modifiedIso}" />
+  <meta property="article:section" content="${section}" />
+
+  <!-- Twitter / X Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@MowarsonDev" />
+  <meta name="twitter:creator" content="@MowarsonDev" />
+  <meta name="twitter:title" content="${post.title}" />
+  <meta name="twitter:description" content="${post.description}" />
+  <meta name="twitter:image" content="${imageUrl}" />
   
   <style>
     .blog-post {
