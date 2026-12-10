@@ -284,6 +284,7 @@ function buildPageSchema(relativePath, html, filePath, existingSitemapDates) {
       "jobTitle": "Professional SEO Web Developer",
       "description": "Professional SEO Web Developer based in North-East India who makes SEO-Optimized websites to boost Online Visibility and Trust for Ambitious Business Founders, Entrepreneurs, Startups & Businesses across North-East India.",
       "homeLocation": { "@type": "Place", "name": siteConfig.contactDetails.primaryRegion || "North-East India" },
+      "sameAs": siteConfig.socialProfiles,
       "knowsAbout": [
         "SEO-Optimized Website Design",
         "Monthly SEO Packages",
